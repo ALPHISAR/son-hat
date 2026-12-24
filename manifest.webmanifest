@@ -8,8 +8,8 @@
  "id": "./index.html",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#0e141a",
- "theme_color": "#0e141a",
+ "background_color": "#0e1a2a",
+ "theme_color": "#0e1a2a",
  "categories": ["games"],
  "icons": [
   {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
