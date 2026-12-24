@@ -3986,6 +3986,33 @@ function lmScene(i){
 {const E=0;void E}
 const lmIcon2=i=>{if(i>=10)return '';try{return '<img alt="" src="'+lmScene(i).toDataURL()+'" style="width:60px;height:60px;image-rendering:pixelated;vertical-align:middle;margin-right:10px;border-radius:6px;box-shadow:0 0 0 2px #05080c,0 0 0 3px rgba(185,138,58,.6)">'}catch(e){return ''}};
 {const _ra=renderAct;renderAct=function(){_ra();try{if(S.mode!=='station')return;const a=$('#act');if(!a)return;const b=a.querySelector('b');if(!b)return;const im=b.querySelector('img');if(im&&!im.dataset.v2&&b.textContent===STN[S.st].n){im.remove();b.insertAdjacentHTML('afterbegin',lmIcon2(S.st));const n=b.querySelector('img');if(n)n.dataset.v2=1}}catch(e){}}}
+/* ---------- kaynak simgeleri: portre tarzında 20x20 ---------- */
+(function(){
+ const mk=(name,fn)=>{const c=document.createElement('canvas');c.width=20;c.height=20;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const P=(a,b,w,h,col)=>{g.fillStyle=col;g.fillRect(a,b,w,h)};fn(P,g);ICO[name]=c.toDataURL()};
+ mk('coal',(P)=>{P(2,17,17,2,'rgba(0,0,0,.35)');
+  /* arka büyük parça */P(8,5,9,11,'#1a2028');P(9,4,6,1,'#1a2028');P(9,5,3,2,'#46525e');P(10,7,1,5,'#2a3440');P(14,6,2,9,'#0e1218');P(9,5,1,1,'#8a9aaa');
+  /* sol parça */P(2,9,8,8,'#222a33');P(3,8,5,1,'#222a33');P(3,9,3,2,'#4a5864');P(4,11,1,4,'#323e4a');P(8,10,2,6,'#12171d');P(3,9,1,1,'#a8b8c8');
+  /* sağ alt parça */P(11,12,7,5,'#2a323c');P(12,11,4,1,'#2a323c');P(12,12,2,1,'#566472');P(16,13,2,4,'#161b22');
+  P(12,10,1,1,'#ff8a3a');P(6,13,1,1,'#ff7a30');P(15,9,1,1,'#ffb060');P(5,10,1,1,'#ffffff')});
+ mk('metal',(P)=>{P(1,17,18,2,'rgba(0,0,0,.35)');
+  /* alt külçe */P(2,12,16,5,'#6e7e90');P(3,11,14,1,'#a8b8c8');P(2,12,16,1,'#c8d6e2');P(2,16,16,1,'#3a4654');P(16,12,2,5,'#4a5868');P(2,13,1,3,'#8a9aac');
+  /* üst külçe */P(5,6,13,5,'#8a9aae');P(6,5,11,1,'#c8d6e2');P(5,6,13,1,'#e8f0f8');P(5,10,13,1,'#4a5a6c');P(16,6,2,5,'#5a6a7c');
+  /* bakır plaka */P(1,9,6,4,'#c4784a');P(1,9,6,1,'#f0b080');P(1,12,6,1,'#7a4428');P(2,10,1,1,'#7a4428');P(5,10,1,1,'#7a4428');
+  P(8,7,3,1,'#ffffff');P(7,13,2,1,'#e0ecf8');P(9,3,1,1,'#ffffff');P(8,4,3,1,'rgba(255,255,255,.6)');P(9,2,1,3,'rgba(255,255,255,.6)')});
+ mk('glass',(P)=>{P(3,18,14,1,'rgba(0,0,0,.35)');
+  /* ana kristal */P(9,1,2,1,'#f0fcff');P(8,2,4,1,'#d8f6ff');P(7,3,6,2,'#a8e4f4');P(6,5,8,3,'#8fd3e8');P(5,8,10,3,'#6cbcd8');P(6,11,8,3,'#58a6c4');P(7,14,6,2,'#4890ae');P(8,16,4,1,'#38708e');
+  P(12,5,2,3,'#6cbcd8');P(13,8,2,3,'#4a9ab8');P(12,11,2,3,'#3a8aa8');P(9,3,1,12,'rgba(255,255,255,.35)');
+  P(7,4,1,5,'#ffffff');P(8,3,1,1,'#ffffff');P(6,9,1,3,'#d8f6ff');
+  /* küçük kırık parça */P(1,12,4,5,'#7ac8e0');P(2,11,2,1,'#c8f0fa');P(1,13,1,3,'#ffffff');P(4,13,1,4,'#4a9ab8');
+  P(15,3,1,3,'#ffffff');P(14,4,3,1,'#ffffff');P(17,10,1,1,'#e8fbff')});
+ mk('herb',(P)=>{P(3,18,14,1,'rgba(0,0,0,.35)');
+  /* toprak höyüğü */P(5,15,10,3,'#5a432e');P(6,14,8,1,'#7a5a3e');P(5,17,10,1,'#3a2a1c');P(7,15,1,1,'#8a6a4a');P(12,16,1,1,'#2a1c10');
+  /* gövde */P(9,7,2,8,'#3a8a4a');P(10,7,1,8,'#2a6a38');
+  /* yapraklar */P(3,6,6,4,'#5cc26e');P(2,7,2,2,'#5cc26e');P(4,5,4,1,'#7fe08e');P(3,6,6,1,'#9af0a4');P(4,9,5,1,'#2f8a42');P(5,7,3,1,'#3a9a50');
+  P(11,4,6,4,'#7fe08e');P(16,5,2,2,'#7fe08e');P(12,3,4,1,'#b4f8bc');P(11,7,5,1,'#3a9a50');P(12,5,3,1,'#5cc26e');
+  P(8,2,4,3,'#8fe39a');P(9,1,2,1,'#c8fcd0');P(9,4,2,1,'#4fae60');P(5,6,1,1,'#ffffff');P(13,4,1,1,'#ffffff');P(9,2,1,1,'#ffffff')});
+ const st=document.createElement('style');st.textContent='.ri{width:22px!important;height:22px!important}';document.head.appendChild(st);
+})();
 
 /* ---------- Son Hat · ses: rüzgâr, tren ritmi, soba, pad, olay efektleri ---------- */
 const AU={m:null,t:0,ck:0,ch:0,pad:[]};
