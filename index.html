@@ -371,9 +371,9 @@ function tick(dt){
  const m=1+S.boost*2.2;
  if(S.mode==='run'&&can){
   S.moving=true;S.rt=(S.rt||0)+dt;
-  const kl=keeperLvl('loco'),sp=m*Math.min(1,.12+S.rt/3)*cl((100-S.p)/8,.1,1);
+  const kl=keeperLvl('loco'),sp=1.35*m*Math.min(1,.12+S.rt/3)*cl((100-S.p)/3.5,.4,1);
   S.p+=.55*sp*dt;S.scroll+=34*sp*dt;
-  S.coal=Math.max(0,S.coal-.045*m*dt*(1-.08*Math.max(0,kl-1)));
+  S.coal=Math.max(0,S.coal-.052*m*dt*(1-.08*Math.max(0,kl-1)));
   for(const w of S.wag){const k=keeperLvl(w.id);w.w=Math.max(0,w.w-.07*m*dt*(k?1-.14*(k-1):1.4))}
   if(S.p>=99.9)arrive();
  }
