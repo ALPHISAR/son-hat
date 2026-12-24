@@ -111,9 +111,9 @@ button.big{box-shadow:inset 0 0 0 1px rgba(255,200,120,.35),inset 0 -4px 0 rgba(
 #app::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
  background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(190,225,255,calc(.07 + var(--frost)*.28)) 100%),radial-gradient(ellipse at 50% 45%,transparent 62%,rgba(4,8,14,.55) 100%)}
 /* üst plaka: ölçü aletleri */
-#top{display:flex;gap:0;flex-wrap:nowrap;background:linear-gradient(#1b232c,#0e1a2a);border:2px solid #05080c;box-shadow:inset 0 0 0 1px rgba(185,138,58,.45),inset 0 2px 0 rgba(255,255,255,.07),0 3px 0 rgba(0,0,0,.6);padding:3px;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% 100%,0 100%);background-image:radial-gradient(circle at 5px 5px,#6a7886 1.3px,transparent 1.8px),radial-gradient(circle at calc(100% - 5px) 5px,#6a7886 1.3px,transparent 1.8px),linear-gradient(#1b232c,#0e1a2a)}
+#top{display:flex;gap:0;flex-wrap:nowrap;background:linear-gradient(#1b232c,#0e141a);border:2px solid #05080c;box-shadow:inset 0 0 0 1px rgba(185,138,58,.45),inset 0 2px 0 rgba(255,255,255,.07),0 3px 0 rgba(0,0,0,.6);padding:3px;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% 100%,0 100%);background-image:radial-gradient(circle at 5px 5px,#6a7886 1.3px,transparent 1.8px),radial-gradient(circle at calc(100% - 5px) 5px,#6a7886 1.3px,transparent 1.8px),linear-gradient(#1b232c,#0e141a)}
 #top .res{flex:1;min-width:0;justify-content:center;background:linear-gradient(#05080b,#0b1117);border:1px solid #2a3440;border-radius:0;box-shadow:inset 0 0 0 1px #000,inset 0 -2px 0 rgba(255,255,255,.04);clip-path:none;color:#ffcf7a;text-shadow:0 0 6px rgba(255,170,60,.7);padding:3px 4px;margin:0 1px;font-size:14px;gap:4px;backdrop-filter:none}
-#clk{top:calc(max(8px,env(safe-area-inset-top)) + 44px);right:10px;background:linear-gradient(#1b232c,#0e1a2a);border:2px solid #05080c;box-shadow:inset 0 0 0 1px rgba(185,138,58,.6),0 2px 0 rgba(0,0,0,.6);padding:1px 8px;backdrop-filter:none}
+#clk{top:calc(max(8px,env(safe-area-inset-top)) + 44px);right:10px;background:linear-gradient(#1b232c,#0e141a);border:2px solid #05080c;box-shadow:inset 0 0 0 1px rgba(185,138,58,.6),0 2px 0 rgba(0,0,0,.6);padding:1px 8px;backdrop-filter:none}
 #clk b{color:#ffcf7a;text-shadow:0 0 6px rgba(255,170,60,.7);font-size:16px}
 #clk span{color:#b9a070}
 /* görev: telgraf */
@@ -172,7 +172,7 @@ button.chip.on{background:linear-gradient(#b98a3a,#7a5a22);color:#1a1208}
 #mbox .opt{background:linear-gradient(#cdbd90,#b9a878);color:var(--ink)}
 #mbox .opt small{color:#5a4a34}
 #mbox button.go{color:#d4f4de}
-#gear{position:absolute;z-index:5;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:36px;height:36px;padding:0;font-size:20px;line-height:1;color:#ffcf7a;background:linear-gradient(#1b232c,#0e1a2a);border:2px solid #05080c;box-shadow:inset 0 0 0 1px rgba(185,138,58,.6),0 2px 0 rgba(0,0,0,.6);cursor:pointer;display:flex;align-items:center;justify-content:center}#gear:active{transform:translateY(1px)}
+#gear{position:absolute;z-index:5;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:36px;height:36px;padding:0;font-size:20px;line-height:1;color:#ffcf7a;background:linear-gradient(#1b232c,#0e141a);border:2px solid #05080c;box-shadow:inset 0 0 0 1px rgba(185,138,58,.6),0 2px 0 rgba(0,0,0,.6);cursor:pointer;display:flex;align-items:center;justify-content:center}#gear:active{transform:translateY(1px)}
 #top{margin-right:42px}#clk{right:max(8px,env(safe-area-inset-right))}
 .stg{display:grid;gap:8px;text-align:left}.stg .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.stg h3{margin:8px 0 2px;font-size:13px;color:#7a4a14}.stg textarea{width:100%;min-height:54px;background:#0b1117;color:#cfe0ee;border:1px solid #2a3440;font:11px monospace;padding:4px;box-sizing:border-box}.stg .chip{padding:4px 9px}
 #toast{position:fixed;left:50%;top:118px;max-width:90vw;text-align:center;transform:translate(-50%,-20px);background:#1b232c;color:#ffcf7a;border:2px solid #05080c;box-shadow:inset 0 0 0 1px rgba(185,138,58,.6);padding:6px 14px;font-size:13px;z-index:50;opacity:0;pointer-events:none;transition:.35s}#toast.on{opacity:1;transform:translate(-50%,0)}
@@ -3818,6 +3818,16 @@ setInterval(()=>{try{if(!S||S.mode!=='run'||!S.moving||S.flags.nosfx||S.flags.no
  const sp=1+(S.boost||0)*1.5;clkP=(clkP+1)%2;if(clkP*1<1&&Math.random()<.9){nzs(.035,'bandpass',1500+Math.random()*300,.035);nzs(.035,'bandpass',1200,.03,.11/sp)}}catch(e){}},420);
 /* ---------- sürüm ---------- */
 {const _s=stgHtml;stgHtml=function(){return _s().replace('prototip 0.18','prototip '+SV19)}}
+/* ---------- ana ekrana ekle ---------- */
+let DIP=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;dirty=true});
+window.addEventListener('appinstalled',()=>{DIP=null;toast('Uygulama yüklendi.')});
+const isApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+ACT.inst=()=>{if(DIP){const d=DIP;DIP=null;d.prompt();d.userChoice&&d.userChoice.finally&&d.userChoice.finally(()=>{dirty=true});return}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ MQ.unshift({title:'Ana ekrana ekle',html:'<p>Oyun uygulama gibi tam ekran açılır ve internetsiz de çalışır.</p>'+(ios?'<p><b>iPhone / iPad (Safari):</b> alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b>\'yi seç.</p>':'<p><b>Android (Chrome):</b> sağ üstteki <b>⋮</b> menüsüne bas, sonra <b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>\'yi seç.</p><p class="small">iPhone kullanıyorsan Safari\'de Paylaş → Ana Ekrana Ekle.</p>')+'<p class="small">Bu seçenek yalnızca oyun kendi adresinden (GitHub sayfası) açıldığında çalışır; Claude içindeki önizlemede çıkmaz.</p>',btns:[['Tamam','close']]});dirty=true};
+{const _s=stgHtml;stgHtml=function(){const h=_s();if(isApp())return h;
+ return h.replace('<h3>Rehber ve kayıtlar</h3>','<h3>Uygulama</h3><div class="row"><button class="go" data-a="inst">Ana ekrana ekle</button></div><h3>Rehber ve kayıtlar</h3>')}}
 
 /* ---------- Son Hat · ses: rüzgâr, tren ritmi, soba, pad, olay efektleri ---------- */
 const AU={m:null,t:0,ck:0,ch:0,pad:[]};
