@@ -4217,6 +4217,22 @@ function hangLamp(x,z,nt,rgb){const [lx,ly]=sxy(x,-4,z);R(lx,ly-6,1,6,'#2a2e34')
 {const _wi=wagonInt;wagonInt=function(id,x0,t){if(id==='yuk'||id==='silah')return _wi14(id,x0,t);return _wi(id,x0,t)}}
 {const _s=stgHtml;stgHtml=function(){return _s().replace('prototip 0.21','prototip '+SV22)}}
 
+/* v0.23: zemin ve tuval güvenliği (boyut değişimi, bellek kaybı, geç yükleme) */
+const SV23='0.23';
+{const _bg=bakeGround;bakeGround=function(){const p=X;try{return _bg()}catch(e){X=p;const c=mk(256,256);const g=c.getContext('2d');g.fillStyle='#a3b8cb';g.fillRect(0,0,256,256);return c}finally{X=p}}}
+{const ctx0=()=>cv.getContext('2d');let fr=0,lw=0,lh=0;
+ const chk=()=>{try{const ap=cv.parentElement;if(!ap)return;if(ap.clientWidth!==lw||ap.clientHeight!==lh){lw=ap.clientWidth;lh=ap.clientHeight;fit()}}catch(e){}};
+ const _dg=drawGround;drawGround=function(off){if(!isFinite(off))off=0;if(!GT||GT.width!==256||GT.height!==256)GT=null;_dg(off)};
+ const _rd=render;render=function(dt){try{if(S){if(!isFinite(S.scroll))S.scroll=0;if(!isFinite(S.p))S.p=S.mode==='station'?100:0}if(X!==ctx0())X=ctx0();if(++fr%15===0)chk()}catch(e){}return _rd(dt)};
+ try{new ResizeObserver(chk).observe(cv.parentElement)}catch(e){}
+ const kick=()=>{lw=0;chk();GT=null;try{X=ctx0()}catch(e){}};
+ window.addEventListener('orientationchange',()=>setTimeout(kick,250));window.addEventListener('pageshow',kick);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
+ window.addEventListener('load',()=>{kick();setTimeout(kick,400);setTimeout(kick,1500)});
+ try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(kick)}catch(e){}
+ setTimeout(kick,0);try{GT=bakeGround()}catch(e){}}
+{const _s=stgHtml;stgHtml=function(){return _s().replace('prototip 0.22','prototip '+SV23)}}
+
 /* ---------- Son Hat · ses: rüzgâr, tren ritmi, soba, pad, olay efektleri ---------- */
 const AU={m:null,t:0,ck:0,ch:0,pad:[]};
 function auNoise(){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}return b}
