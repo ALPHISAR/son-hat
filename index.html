@@ -1507,7 +1507,7 @@ function render(dt){
  const off=Math.round(S.scroll/2)*2,t=tAnim,d=STN[S.st].d;
  if(d!==bTo){bTo=d;bT=0}bT=Math.min(1,bT+dt/2);
  if(!PROPS[d])PROPS[d]=mkProps(d);
- const order=['loco','home','sera','atolye','yuk','silah'].filter(id=>wg(id));
+ const order=['loco','home','sera','atolye','yuk','silah','yolcu','kutup'].filter(id=>wg(id));
  const L=order.reduce((a,id)=>a+PW[id]+3,0);
  CX=Math.round(W/2-L/2+PANX);CY=Math.round(H*.33+PANX/2);
  LIGHTS.length=0;LITW.length=0;DAYP=((tAnim/420)+.3)%1;DS=dayState(DAYP);
@@ -2070,7 +2070,7 @@ function renderPane(){
     +'<div class="row"><div class="bar '+(w.w<30?'bad':w.w<60?'warm':'good')+'" style="flex:1"><i style="width:'+w.w+'%"></i></div><span class="small">'+Math.round(w.w)+'%</span></div>'
     +'<button data-a="repair" data-v="'+w.id+'" '+(!rc||S.metal<rc?'disabled':'')+'>'+(w.w<=0?'Vagon devre dışı · ':'')+(rc?'Onar (−'+rc+' Metal)':'Sağlam')+'</button></div>';
   }
-  for(const id of ['sera','atolye','yuk','silah']){
+  for(const id of ['sera','atolye','yuk','silah','yolcu','kutup']){
    if(wg(id))continue;const d=WAG[id],ok=costOk(d.cost);
    h+='<div class="card"><h3>'+d.n+' <span class="tag">kurulabilir</span></h3><div class="small">'+d.eff+'</div>'
     +'<div class="row small">'+Object.keys(d.cost).map(k=>'<span style="color:'+(S[k]>=d.cost[k]?'var(--good)':'var(--bad)')+'">'+ico(k)+Math.floor(S[k])+'/'+d.cost[k]+'</span>').join(' · ')+'</div>'
@@ -2934,7 +2934,7 @@ SX.ev=function(v){_sxev(v);const e=EV[+v.split(':')[0]];if(e&&['muzik','kar','is
 const FKSEP=38,FKLEN=150;
 let FK=null,FKprev='station',FKt=0;
 const fksm=s=>{s=Math.max(0,Math.min(1,s));return s*s*(3-2*s)};
-function fkL(){return ['loco','home','sera','atolye','yuk','silah'].filter(id=>wg(id)).reduce((a,id)=>a+PW[id]+3,0)}
+function fkL(){return ['loco','home','sera','atolye','yuk','silah','yolcu','kutup'].filter(id=>wg(id)).reduce((a,id)=>a+PW[id]+3,0)}
 function fkDy(x){if(!FK)return 0;if(FK.st==='pass')return FK.sg*FKSEP*fksm((x-FK.xf)/FKLEN);if(FK.st==='wait')return 0;return FK.ey}
 function fkUpdate(off){
  const now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-(FKt||now)));FKt=now;
@@ -4455,6 +4455,70 @@ const TLO=-430,THI=760,RX1=330,RX2=-70;
   lampsRow(xs,100,TLO,THI,t,0);
  }catch(e){}}}
 {const _s=stgHtml;stgHtml=function(){return _s().replace('prototip 0.26','prototip 0.27')}}
+
+/* v0.28: yeni vagonlar, istasyon sakinleri, hava efektleri, Dönüş Hattı sonu */
+WAG.yolcu={n:'Yolcu Vagonu',w:50,key:'sevil',eff:'Her varışta yolcular moral verir ve ara sıra kömür getirir',cost:{metal:20,glass:4}};
+WAG.kutup={n:'Kütüphane Vagonu',w:50,key:'kerem',eff:'Yolda mürettebat daha hızlı deneyim kazanır',cost:{metal:16,glass:8}};
+PW.yolcu=46;PW.kutup=46;
+const _wx28=wagonExt;
+wagonExt=function(id,x0,t){
+ if(id!=='yolcu'&&id!=='kutup')return _wx28(id,x0,t);
+ return fkCar(x0,PW[id],()=>{const x1=x0+PW[id],ww=wg(id).w;chassis(x0,x1,ww);
+  if(id==='yolcu'){
+   box(x0,-13,7,x1,13,28,'#e8f0f6',i=>(i%9<1)?'#2a3a4a':'#4a6a7e',i=>(i%9<1)?'#22303e':'#3a5568');
+   for(let i=0;i<5;i++){litWin(x0+4+i*8,x0+9+i*8,13,13,22,t,i+3);}
+   wallY(x0+1,x0+3,13,7,10,'#c8d4de');box(x0-1,-14,28,x1+1,14,30,'#f4fafe','#9fb4c4','#7f95a8');
+   for(let i=0;i<3;i++)wallY(x0+8+i*14,x0+9+i*14,13,28,29,'#c8403a')}
+  else{
+   box(x0,-13,7,x1,13,26,'#7a5a3a',i=>(i%7<1)?'#3a2a1d':'#6a4a30',i=>(i%7<1)?'#2e2016':'#4a3426');
+   wallY(x0+6,x0+40,13,10,24,'#2a1d15');wallY(x0+7,x0+39,13,11,23,(Math.sin(t*1.7)>-.6)?'#ffcf7a':'#e8b860');
+   for(let i=0;i<10;i++){wallY(x0+8+i*3,x0+9.6+i*3,13,11,11+4+(i%3),['#a5493e','#4f7a52','#5a8ab8','#d9b45a'][i%4])}
+   wallY(x0+7,x0+39,13,17,17.8,'#3a2a1d');for(let i=0;i<9;i++)wallY(x0+8+i*3.4,x0+9.8+i*3.4,13,17.8,20.6+(i%2),['#d9b45a','#5a8ab8','#a5493e'][i%3]);
+   box(x0-1,-14,26,x1+1,14,28,'#f4fafe','#9fb4c4','#7f95a8')}
+ })};
+const _wi28=wagonInt;wagonInt=function(id,x0,t){if(id==='yolcu'||id==='kutup')return wagonExt(id,x0,t);return _wi28(id,x0,t)};
+/* yolcu vagonu: her varışta moral + ara sıra kömür */
+{const _a=arrive;arrive=function(){_a();try{const w=wg('yolcu');if(w&&w.w>0){moraleAll(1);if(rnd()<.5){gain('coal',2);log('Yolcu Vagonu: yolcular ocağa 2 kömür getirdi.','good')}}}catch(e){}}}
+/* kütüphane vagonu: deneyim */
+{const _t=tick;tick=function(dt){_t(dt);try{const w=wg('kutup');if(w&&w.w>0&&S.moving)for(const c of S.chars)if(present(c))c.xp+=dt*.015}catch(e){}}}
+ACHS.push({id:'yolcu',n:'Dolu Tren',d:'Yolcu Vagonu\'nu kurdun.',c:()=>!!wg('yolcu')},{id:'kutup',n:'Okuyan Tren',d:'Kütüphane Vagonu\'nu kurdun.',c:()=>!!wg('kutup')});
+/* ---------- istasyon sakinleri ---------- */
+{const _sf=stationFront;stationFront=function(idx,xs,t,items){_sf(idx,xs,t,items);try{
+  const n=(window.DS&&DS.n)||0,cnt=n>.6?2:7;
+  for(let k=0;k<cnt;k++){const dir=k%2?1:-1,sp=4+(k%3)*2,x=xs+TLO+((((t*sp*dir+k*211)%1100)+1100)%1100),y=(k<5?51+((k%3)-1)*3:102+(k%2)*3);
+   if(!vis(x,y,30))continue;const [sx,sy]=sxy(x,y,0);man(sx-4,sy,NPCS[k%NPCS.length],'ok',t,{dir,walk:true,ph:t*3+k})}
+ }catch(e){}}}
+/* ---------- ek hava efektleri ---------- */
+{const _r=render;render=function(dt){_r(dt);try{
+  if(S.mode!=='station'&&S.mode!=='run')return;const n=(window.DS&&DS.n)||0,st=S.mode==='station'?S.st:-1;
+  X.setTransform(1,0,0,1,0,0);
+  /* kayan yıldız */
+  if(n>.5){const p=(WXT%11)/11;if(p<.07){const q=p/.07,x=W*(.2+.6*((Math.floor(WXT/11)*.37)%1))-q*40,y=H*.06+q*H*.1;X.globalAlpha=(1-q)*.9;X.fillStyle='#fff';for(let i=0;i<7;i++)X.fillRect(Math.round(x+i*2.2),Math.round(y-i*1.1),1,1);X.globalAlpha=1}}
+  /* Sisli Orman: sis bantları */
+  if(st===3){for(let i=0;i<6;i++){const y=H*(.12+i*.1)+Math.sin(WXT*.2+i)*6,off=((WXT*(3+i)+i*80)%(W+160))-80;const g=X.createLinearGradient(off-120,0,off+120,0);g.addColorStop(0,'rgba(190,210,205,0)');g.addColorStop(.5,'rgba(190,210,205,.16)');g.addColorStop(1,'rgba(190,210,205,0)');X.fillStyle=g;X.fillRect(off-120,y,240,26)}}
+  /* Tuz Gölü: parıltılar */
+  if(st===7){for(let i=0;i<22;i++){const tw=Math.sin(WXT*2.3+i*1.7);if(tw>.75){X.fillStyle='rgba(255,255,255,'+(tw-.6).toFixed(2)+')';const x=Math.round(((i*67)%W)),y=Math.round(H*.38+((i*41)%(H*.3)));X.fillRect(x,y,2,1);X.fillRect(x+.5,y-1,1,3)}}}
+  /* Yanık Tahıl Ambarı: yükselen kor */
+  if(st===8){for(let i=0;i<20;i++){const x=((i*53+Math.sin(WXT+i)*12)%W+W)%W,y=H*.7-((WXT*18+i*97)%(H*.5));X.globalAlpha=.7;X.fillStyle=i%3?'#ff9a3a':'#ffd070';X.fillRect(Math.round(x),Math.round(y),1,1);X.globalAlpha=1}}
+  /* Krater: soluk yeşil titreme */
+  if(st===4){X.fillStyle='rgba(120,255,160,'+(.025+.02*Math.sin(WXT*1.3)).toFixed(3)+')';X.fillRect(0,0,W,H)}
+ }catch(e){}}}
+/* ---------- Dönüş Hattı sonu ---------- */
+const donusOk=()=>{let c=0;try{c=Object.keys(S.clues||{}).filter(k=>S.clues[k]).length}catch(e){}const pe=Object.keys(S.flags||{}).filter(k=>k.indexOf('pe_')===0&&S.flags[k]).length;return c>=6&&pe>=3};
+{const _fm=finalModal;finalModal=function(){_fm();const m=MQ[MQ.length-1];
+  if(m&&m.btns&&donusOk())m.btns.splice(m.btns.length-1,0,['Hattı geri sür: Dönüş Hattı','sx','fn:donus'])};}
+{const _fn=SX.fn;SX.fn=function(k){
+ if(k!=='donus')return _fn(k);
+ S.flags.fin='donus';S.flags.endless=0;legacyAdd('donus');achUnlock('donus');
+ const lit=Object.values(S.rep||{}).filter(v=>v>0).length,dark=Object.values(S.rep||{}).filter(v=>v<0).length;
+ const lines={hilmi:'Hilmi lokomotifi ilk peronda durdurdu ve düdüğü bir kez, uzun uzun çaldı. "Son sefer bitti," dedi.',defne:'Defne serada kalan tohumları ilk peronun kenarına bıraktı: "Bahar gelirse buradan başlasın."',kerem:'Kerem cebindeki mektupların son birkaçını peronun panosuna iğneledi. Biri bulur, diye.',sevil:'Sevil ocağı bir kez daha yaktı ve herkese sıcak bir çorba verdi. Kimse konuşmadı; herkes yedi.'};
+ const crew=S.chars.filter(c=>!c.gone).map(c=>lines[c.id]?'<p class="small">'+lines[c.id]+'</p>':'').join('');
+ const light=lit>=dark?'Geçtiğin istasyonların çoğunda ışıklar yanıyordu; pencerelerde sana el sallayan insanlar vardı.':'İstasyonların çoğu karanlıktı; ama Beyaz Ova\'daki çan hâlâ çalıyordu.';
+ openModal({title:'Dönüş Hattı',html:'<p>Son Liman\'ın ışıkları arkada kaldı. Tren yavaşça döndü ve hat boyunca geri yürümeye başladı: ilk istasyona, yola çıktığın yere.</p><p>'+light+'</p>'+crew+'<p>Beyaz Ova Durağı\'nda çan sustu. Hat kapandı; ama bir sonraki sefer için raylar hazırdı.</p>',
+  btns:[['Yeni sefer başlat','sx','nw'],['Sonsuz hatta dön','sx','en']]})}}
+ACHS.push({id:'donus',n:'Dönüş Hattı',d:'Hattı geri sürüp ilk istasyonda seferi kapattın.',c:()=>false});
+{const _a=achHtml;achHtml=function(){return _a().replace(/donus (\d+)/,'Dönüş Hattı $1').replace(/aydinlik (\d+)/,'Aydınlık $1')}}
+{const _s=stgHtml;stgHtml=function(){return _s().replace('prototip 0.27','prototip 0.28')}}
 
 /* ---------- Son Hat · ses: rüzgâr, tren ritmi, soba, pad, olay efektleri ---------- */
 const AU={m:null,t:0,ck:0,ch:0,pad:[]};
