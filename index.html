@@ -4520,6 +4520,106 @@ ACHS.push({id:'donus',n:'Dönüş Hattı',d:'Hattı geri sürüp ilk istasyonda 
 {const _a=achHtml;achHtml=function(){return _a().replace(/donus (\d+)/,'Dönüş Hattı $1').replace(/aydinlik (\d+)/,'Aydınlık $1')}}
 {const _s=stgHtml;stgHtml=function(){return _s().replace('prototip 0.27','prototip 0.28')}}
 
+/* v0.29: karakter etkileşimleri, Defne-Kerem hikâyesi, hamilelik ve bebek, Ticaret Hattı sonu, nadir mallar */
+const bondAdd=(a,b,n)=>{const k=pairKey(a,b);S.bonds[k]=cl((S.bonds[k]||30)+n,0,100)};
+const bondOf=(a,b)=>S.bonds[pairKey(a,b)]||30;
+const F=k=>S.flags&&S.flags[k];
+const KB=(id,a,b,min,t,h,opts,extra)=>E3('kb_'+id,'stn',t,h,opts.map(o=>[o[0],()=>{S.flags['kb_'+id]=1;bondAdd(a,b,o[2]||0);return o[1]()}]),
+ {when:()=>pres(a)&&pres(b)&&!F('kb_'+id)&&S.visits>=min&&(!extra||extra()),w:5});
+/* --- çekirdek ekip arasında seçimli anlar --- */
+KB('hs','hilmi','sevil',3,'Eski bir şarkı','Gece vardiyasında Hilmi kendi kendine ıslık çalıyor. Sevil kapıda durup dinliyor; melodiyi tanıyor.',[
+ ['Şarkıya eşlik et',()=>{moraleAll(3);return 'Sevil sözleri fısıldadı, Hilmi ıslığı sürdürdü. Vagonlar o gece biraz daha sıcaktı.'},12],
+ ['Sessizce dinle',()=>{moraleAll(1);return 'Şarkı bitince ikisi de bir şey demedi. Ama aynı yöne baktılar.'},6],
+ ['Ocağa bak, işine dön',()=>'Hilmi ıslığı kesti. Sevil çorbayı karıştırmaya devam etti.',-2]]);
+KB('hk','hilmi','kerem',4,'Çırak mı, evlat mı','Kerem kazanın başında bekliyor: "Bana da öğret. Ya bir gün sen yoksan?" Hilmi cevap vermiyor, ama bakışı yumuşadı.',[
+ ['Hilmi öğretsin',()=>{moraleAll(2);return 'Hilmi vanaları tek tek gösterdi. Kerem ilk kez "usta" dedi; Hilmi duymamış gibi yaptı.'},14],
+ ['Önce işlerini bitirsin',()=>'Kerem somurttu ama başını salladı. Ustalık bekleyebilir.',3]]);
+KB('sd','sevil','defne',3,'Bahçenin ilk çorbası','Defne serada yetişen otlarla Sevil\'e küçük bir sürpriz hazırlamış. Sevil tadına bakmadan önce gözleriyle teşekkür etti.',[
+ ['Birlikte yiyin',()=>{moraleAll(3);return 'İki kadın yarım saat konuştu; kimse onları rahatsız etmedi.'},12],
+ ['Tarifi Defne\'ye bırak',()=>'Defne ilk kez kendi tarifini yazdı. Sevil bir not ekledi: "Biraz daha tuz."',6]]);
+KB('sk','sevil','kerem',5,'Yırtık mont','Kerem montunu yarıda bırakıp dönmüş. Sevil ağzını sıkıştırarak iğneyi eline aldı: "Otur."',[
+ ['Dikmesine izin ver',()=>{moraleAll(2);return 'Sevil dikerken azarladı, azarlarken güldü. Kerem sessizce teşekkür etti.'},10],
+ ['Kendin dik demeye getir',()=>'Kerem montu kendi dikti; berbat çıktı ama gurur duydu.',2]]);
+KB('hd','hilmi','defne',5,'Sıcak su','Hilmi kazan suyunun bir kısmını sera için ayırmış, kimseye söylememiş. Defne fark edince gözleri doldu.',[
+ ['Teşekkür et',()=>{moraleAll(2);return 'Hilmi omuz silkti: "Bitkiler de yolcu." Defne gülümsedi.'},12],
+ ['Sessizce kabul et',()=>'Defne saksıları biraz daha sıcak yere taşıdı. Hilmi görmezden geldi.',6]]);
+/* --- Defne ve Kerem --- */
+KB('dk1','defne','kerem',3,'Ortak nöbet','Gece nöbetinde Kerem ile Defne aynı vagonun kapısında oturuyor. Kerem bir şey söylemek istiyor, Defne yıldızlara bakıyor.',[
+ ['Yanlarına çay götür',()=>{moraleAll(2);return 'İkisi de çaya teşekkür etti. Sonra ikisi de birbirine bakmamaya çalıştı.'},10],
+ ['Kimseye söyleme, geç git',()=>'Ertesi sabah Defne\'nin ensesi kızardı; Kerem ıslık çaldı.',5],
+ ['Nöbeti ayır',()=>'Nöbet düzeni değişti. Defne bir şey demedi; Kerem biraz kırıldı.',-3]]);
+E3('kb_dk2','stn','Seradaki akşam','Kerem serada Defne\'ye eski bir zarf uzatıyor: içinde kurutulmuş bir çiçek. "Bunu sana saklıyordum."',[
+ ['Onları yalnız bırak',()=>{S.flags.kb_dk2=1;S.flags.love=1;S.flags.loveV=S.visits;bondAdd('defne','kerem',15);moraleAll(4);return 'Seranın ışığı geç saate kadar yandı. Sabah ikisi de ayrı vagonlarda ama aynı yüzle uyandı.'}],
+ ['Küçük bir yemek hazırla (−1 Şifa Otu)',()=>{if(S.herb<1)return 'Ot yoktu; akşam yemeği çok sade geçti. Yine de güzeldi.';gain('herb',-1);S.flags.kb_dk2=1;S.flags.love=1;S.flags.loveV=S.visits;bondAdd('defne','kerem',18);moraleAll(5);return 'Sevil sofrayı kurdu; Hilmi ıslık çaldı. Gece boyunca hepsi tek bir masada oturdu.'}],
+ ['Şimdi tehlikeli, ertele',()=>{S.flags.dk2try=S.visits;bondAdd('defne','kerem',3);return 'Defne başını salladı. "Hatta ilk kez bir sebebimiz var," dedi Kerem. Konu kapanmadı, sadece bekliyor.'}]],
+ {when:()=>pres('defne')&&pres('kerem')&&F('kb_dk1')&&!F('kb_dk2')&&S.visits>=6&&bondOf('defne','kerem')>=45&&(!F('dk2try')||S.visits>=F('dk2try')+3),w:6});
+/* --- hamilelik --- */
+const pregOn=()=>F('preg')>0&&!F('born');
+E3('kb_preg','stn','Defne\'nin haberi','Defne sabah Sevil\'in yanına gitmiş, sonra Kerem\'i yanına çağırmış. Yüzü hem korkulu hem aydınlık: "Bir bebeğimiz olacak."',[
+ ['Sevinçle kutla',()=>{S.flags.preg=S.visits;S.party=S.party.filter(x=>x!=='defne');moraleAll(6);return 'Vagonlarda ilk kez kimse susmadı. Sevil battaniye aradı, Hilmi kazanı biraz daha dikkatli sürmeye söz verdi. Defne artık keşfe çıkmayacak.'}],
+ ['Önce güvenli bir yer bulalım',()=>{S.flags.preg=S.visits;S.party=S.party.filter(x=>x!=='defne');moraleAll(2);bondAdd('defne','kerem',4);return 'Kerem harita başına geçti. Defne ona sarıldı: "Biz zaten yoldayız." Defne artık keşfe çıkmayacak.'}],
+ ['Baş başa konuşsunlar',()=>{S.flags.preg=S.visits;S.party=S.party.filter(x=>x!=='defne');moraleAll(3);return 'Seranın kapısı kapandı. Kimse sormadı. Defne artık keşfe çıkmayacak.'}]],
+ {when:()=>F('love')&&!F('preg')&&pres('defne')&&pres('kerem')&&S.visits>=(F('loveV')||0)+5,w:8});
+E3('kb_preg2','stn','Küçük tekme','Defne elini karnına koyup gülüyor: "Kıpırdadı!" Sevil hemen battaniye ve sıcak su getirmeye koştu.',[
+ ['Birlikte bebek için bir şey hazırla (−1 Şifa Otu)',()=>{if(S.herb>=1)gain('herb',-1);moraleAll(4);return 'Sevil eski bir tulumu küçülttü, Kerem tahtadan küçük bir beşik çizdi. Herkes bir şey ekledi.'}],
+ ['Dinlenmesine izin ver',()=>{moraleAll(2);return 'Defne öğleye kadar uyudu. Sera bir günlüğüne sessizdi.'}]],
+ {when:()=>pregOn()&&pres('defne')&&S.visits>=F('preg')+3&&!F('kb_preg2'),w:6});
+const babyNames=['Umut','Şafak','Kıvılcım'];
+E3('kb_birth','stn','Bir ağlama sesi','Gece yarısı Defne\'nin vagonundan ince bir ağlama geldi. Sevil terli ama gülümsüyor: "Sağlıklı."',
+ babyNames.map(n=>['Adı '+n+' olsun',()=>{S.flags.born=S.visits;S.flags.kb_birth=1;S.baby={n,v:S.visits};moraleAll(10);bondAdd('defne','kerem',10);achUnlock('bebek');return 'Küçük yolcu '+n+' adını aldı. Tren o gece çok yavaş sürüldü; Hilmi düdüğü çalmadı, sadece kısık bir ses çıkardı.'}]),
+ {when:()=>pregOn()&&!F('kb_birth')&&pres('defne')&&S.visits>=F('preg')+7,w:30});
+E3('kb_baby1','stn','İlk kahkaha','Bebek ilk kez yüksek sesle güldü. Hilmi yüzünü buruşturup gülünce bir kahkaha daha.',[
+ ['Herkes bir an dursun',()=>{moraleAll(5);return 'Tren bir dakika kıpırdamadı. Kimse şikayet etmedi.'}],
+ ['Kerem\'e bebek bakmayı öğret',()=>{moraleAll(3);bondAdd('defne','kerem',8);return 'Kerem bebeği tek eliyle tuttu, ötekiyle haritayı. Defne ikisini birden düzeltti.'}]],
+ {when:()=>F('born')&&S.baby&&S.visits>=F('born')+3&&!F('kb_baby1'),w:5});
+E3('kb_baby2','stn','Çaydanlığı ister','Bebek Hilmi\'nin çaydanlığına uzanıyor. Hilmi çaydanlığı havaya kaldırdı: "Bu, kırk yıllık. Ama sana verebilirim."',[
+ ['Oynasın (çaydanlık boş)',()=>{moraleAll(4);return 'Çaydanlığın kapağı bir hafta boyunca tren boyunca şıkırdadı.'}],
+ ['Hilmi bebeği kucağına alsın',()=>{moraleAll(3);bondAdd('hilmi','defne',6);return 'Hilmi bebeği ilk kez kucağına aldı. Elleri titredi ama düşürmedi.'}]],
+ {when:()=>F('born')&&S.baby&&S.visits>=F('born')+7&&!F('kb_baby2')&&pres('hilmi'),w:5});
+/* keşfe çıkamama */
+{const _p=ACT.party;ACT.party=function(v){if(v==='defne'&&pregOn()&&S.party.indexOf('defne')<0){toast('Defne hamile: keşfe çıkmamalı.');return}_p(v)}}
+{const _t=tick;tick=function(dt){_t(dt);try{if(pregOn()){S.party=S.party.filter(x=>x!=='defne');const c=cs('defne');if(!c||c.gone){S.flags.preg=-1}}}catch(e){}}}
+ACHS.push({id:'bebek',n:'Yeni Yolcu',d:'Trende bir bebek doğdu.',c:()=>false},{id:'ask',n:'Gönül Hattı',d:'Defne ile Kerem birbirini buldu.',c:()=>!!F('love')});
+/* bebek: beşik ve ekip kartı */
+{const _wo=wagonOps;wagonOps=function(id,x0,x1,t,ops){const r=_wo(id,x0,x1,t,ops);try{
+  if(id==='home'&&F('born')&&S.baby&&(wg(id)||{w:0}).w>0){const cx=x0+30,cy=-6,nt=(window.DS&&DS.n)||0;
+   ops.push([cx+cy,()=>{box(cx-1,cy-2,7,cx+9,cy+5,8,'#6a4a30','#4a3220','#3a2618');box(cx,cy-1,8,cx+8,cy+4,10,'#e8a0a8','#c8808a','#a8606a');const [hx,hy]=sxy(cx+4,cy+1,10);R(hx-1,hy-3,3,3,'#e0b08f');R(hx-1,hy-3,3,1,'#5a3a28');
+    if(nt>.5){const f=Math.floor(t*1.2)%3;R(hx+3,hy-7-f,2,1,'#cfe0ff');R(hx+3,hy-5-f,2,1,'#cfe0ff')}}])}}catch(e){}return r}}
+const BABYIMG=(()=>{try{const c=document.createElement('canvas');c.width=c.height=20;const x=c.getContext('2d'),P=(a,b,w,h,cc)=>{x.fillStyle=cc;x.fillRect(a,b,w,h)};P(0,0,20,20,'#2a3a4c');P(3,11,14,8,'#e8a0a8');P(4,12,12,2,'#f4c0c8');P(5,4,10,9,'#e0b08f');P(5,4,10,2,'#5a3a28');P(7,8,2,2,'#2a2018');P(11,8,2,2,'#2a2018');P(9,11,2,1,'#c8706a');P(4,7,1,3,'#e0b08f');P(15,7,1,3,'#e0b08f');return c.toDataURL()}catch(e){return ''}})();
+{const _rp=renderPane;renderPane=function(){_rp();try{if(S.tab!=='crew')return;const p=$('#pane');if(!p)return;let h='';
+  if(F('born')&&S.baby)h+='<div class="card"><div class="row"><img src="'+BABYIMG+'" width="40" height="40" style="image-rendering:pixelated;border-radius:3px"><div class="sp"><h3>'+esc(S.baby.n)+' <span class="small">Bebek</span></h3><div class="small">Defne ve Kerem\'in bebeği. Trenin en küçük yolcusu; görev almaz, ama herkesin yüzünü güldürür.</div></div></div></div>';
+  else if(pregOn()){const left=Math.max(0,F('preg')+7-S.visits);h+='<div class="card"><h3>Defne <span class="tag">Hamile</span></h3><div class="small">Keşfe ve malzeme toplamaya çıkmaz; serada çalışmaya devam eder. Tahmini doğum: '+(left>0?left+' varış sonra':'çok yakında')+'.</div></div>'}
+  if(h)p.insertAdjacentHTML('beforeend',h)}catch(e){}}}
+/* --- Ticaret Hattı sonu --- */
+const ticOk=()=>(S.stat.trade||0)>=8&&!!wg('yuk');
+{const _fm=finalModal;finalModal=function(){_fm();const m=MQ[MQ.length-1];if(m&&m.btns&&ticOk())m.btns.splice(m.btns.length-1,0,['Hattı bir şirkete çevir: Ticaret Hattı','sx','fn:ticaret'])}}
+{const _fn=SX.fn;SX.fn=function(k){
+ if(k!=='ticaret')return _fn(k);
+ S.flags.fin='ticaret';S.flags.endless=0;legacyAdd('ticaret');achUnlock('ticaret');
+ const st=S.stat,good=(st.yardim||0)>=(st.yagma||0);
+ const crew={hilmi:'Hilmi başmakinist oldu; her sabah düdüğü bir kez çalıyor.',defne:'Defne seraları kiracılara açtı; ilk filiz tezgâhta satıldı.',kerem:'Kerem posta ve rota defterini tuttu; kimse onsuz yolu bilmiyor.',sevil:'Sevil istasyon aşevini açtı; çorba her zaman sıcak.'};
+ const lines=S.chars.filter(c=>!c.gone).map(c=>crew[c.id]?'<p class="small">'+crew[c.id]+'</p>':'').join('');
+ const baby=F('born')&&S.baby?'<p class="small">'+esc(S.baby.n)+' hattın ilk sefer defterine adını yazdırdı; mürekkep henüz kurumadan başkası kurutma kâğıdı getirdi.</p>':'';
+ openModal({title:'Ticaret Hattı',html:'<p>Son Liman\'a tren yük ve yolcuyla dolu geldi. Bu kez demir atmadınız: defterleri açtınız. Beyaz Ova\'dan Son Liman\'a haftada iki sefer.</p><p>'+(good?'Hat için kimse "Yağmacı" demedi; durakların kapıları sizi tanıdığı için açıldı.':'Rakipler size "sert hat" dedi, ama kömürsüz kalan istasyonlar yine sizin treninizi bekledi.')+'</p>'+lines+baby+'<p>Tren artık sadece hayatta kalmak için değil, bir şeyleri birbirine bağlamak için yürüyor.</p>',
+  btns:[['Yeni sefer başlat','sx','nw'],['Sonsuz hatta dön','sx','en']]})}}
+ACHS.push({id:'ticaret',n:'Hat Şirketi',d:'Treni bir ticaret hattına çevirdin.',c:()=>false});
+{const _a=achHtml;achHtml=function(){return _a().replace(/ticaret (\d+)/,'Ticaret Hattı $1')}}
+/* --- nadir mallar --- */
+const RARE={
+ kurk:{n:'Kürk battaniyeler',cost:{coal:8},d:'Herkesin morali +8.',fn:()=>moraleAll(8)},
+ muzik:{n:'Müzik kutusu',cost:{metal:8,glass:3},d:'Bu sefer her varışta moral +1.',fn:()=>{if(!S.perk)S.perk={};S.perk.muzik=1}},
+ conta:{n:'Yedek conta seti',cost:{metal:10},d:'En yıpranmış vagon tamamen onarılır.',fn:()=>{const ws=S.wag.filter(w=>w.w<100).sort((a,b)=>a.w-b.w);if(ws.length)ws[0].w=100}},
+ tohum:{n:'Kuru tohum kesesi',cost:{glass:6},d:'+5 Şifa Otu (stok sınırına kadar).',fn:()=>gain('herb',5)},
+ lamba:{n:'Radyo lambası',cost:{metal:6,glass:6},d:'Telsiz frekansı +2 (gizli son için).',fn:()=>{S.radio=(S.radio||0)+2}},
+ cay:{n:'Şifalı çay seti',cost:{glass:4,coal:4},d:'Hafif yaralıların hepsi iyileşir.',fn:()=>S.chars.forEach(c=>{if(!c.gone&&c.hp==='light'){c.hp='ok';c.hpT=0}})}};
+const RK=Object.keys(RARE);
+function rareToday(){const d=Math.floor(S.tm/840),a=(S.st*3+d)%RK.length;let b=(a+2+S.st%3)%RK.length;if(b===a)b=(a+1)%RK.length;return [RK[a],RK[b]]}
+{const _m=mkHtml;mkHtml=function(){let h=_m();try{h+='<div class="stg"><h3>Nadir mallar</h3><div class="small">Bu istasyonda bugün yalnızca bunlar var. Her biri seferde bir kez alınır.</div>'+rareToday().map(id=>{const r=RARE[id],got=F('rare_'+id),ok=costOk(r.cost);
+   return '<div class="card"><h3>'+r.n+'</h3><div class="small">'+r.d+'</div><div class="row small">'+Object.keys(r.cost).map(k=>'<span style="color:'+(S[k]>=r.cost[k]?'var(--good)':'var(--bad)')+'">'+ico(k)+Math.floor(S[k])+'/'+r.cost[k]+'</span>').join(' · ')+'</div><button class="go" data-a="rare" data-v="'+id+'" '+(got||!ok?'disabled':'')+'>'+(got?'Alındı':'Satın al')+'</button></div>'}).join('')+'</div>'}catch(e){}return h}}
+ACT.rare=id=>{const r=RARE[id];if(!r||F('rare_'+id)||!costOk(r.cost))return;for(const k in r.cost)S[k]-=r.cost[k];S.flags['rare_'+id]=1;r.fn();log('Nadir mal: '+r.n+'.','good');toast(r.n+': '+r.d);try{snd('coin')}catch(e){}dirty=true};
+{const _a=arrive;arrive=function(){_a();try{if(S.perk&&S.perk.muzik)moraleAll(1)}catch(e){}}}
+{const _s=stgHtml;stgHtml=function(){return _s().replace('prototip 0.28','prototip 0.29')}}
+
 /* ---------- Son Hat · ses: rüzgâr, tren ritmi, soba, pad, olay efektleri ---------- */
 const AU={m:null,t:0,ck:0,ch:0,pad:[]};
 function auNoise(){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}return b}
