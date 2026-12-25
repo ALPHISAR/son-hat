@@ -4409,6 +4409,53 @@ ACT.zin=()=>{setZoom(ZM+1);hap(8)};ACT.zout=()=>{setZoom(ZM-1);hap(8)};ACT.zrst=
 {const _s=stgHtml;stgHtml=function(){return _s().replace('prototip 0.25','prototip 0.26')}}
 window.addEventListener('resize',()=>{try{fit()}catch(e){}});try{fit()}catch(e){}
 
+/* v0.27: yoğun yerleşim, asfalt yollar */
+for(let i=DEC.length-1;i>=0;i--)if(DEC[i][1]>=88&&DEC[i][1]<=150)DEC.splice(i,1);
+const ASF='#3b414a',ASFL='#d8c060';
+function vis(x,y,pad){const sx=CX+x-y,sy=CY+(x+y)/2;return sx>-(pad||70)&&sx<W+(pad||70)&&sy>-90&&sy<H+90}
+const HCV={};
+function houseC(x,y,seed,d){const key=seed+'_'+d;let c=HCV[key];
+ if(!c){c=document.createElement('canvas');c.width=128;c.height=130;const pX=X,pCX=CX,pCY=CY;X=c.getContext('2d');CX=48;CY=95;try{house(0,0,seed,d,0)}finally{X=pX;CX=pCX;CY=pCY}HCV[key]=c}
+ const [sx,sy]=sxy(x,y,0);X.drawImage(c,Math.round(sx)-48,Math.round(sy)-95)}
+function townRow(idx,xs,t,y0,y1,step,lo,hi,skip,seed0,alt){const d=STN[idx].d;
+ const xl=Math.max(xs+lo,-CX+Math.min(y0,y1)-80),xh=Math.min(xs+hi,W-CX+Math.max(y0,y1)+80);
+ for(let k=Math.ceil((xl-xs)/step);xs+k*step<=xh;k++){const x=xs+k*step+hs(k+seed0)*8;
+  if(skip&&skip(x-xs))continue;const sd=seed0*7+k+idx*53;if(hs(sd)>.84)continue;
+  const y=y0+(((k%2)+2)%2)*(y1-y0);if(!vis(x,y))continue;
+  if(d===3&&hs(sd+3)>.45)drawProp({k:'ruin',x:0,y,s:hs(sd),id:60+((idx*10+k)%40+40)%40,bx:0,per:1},x,1,t);else houseC(x,y,1200+sd,d)}}
+function roadH(xs,y0,y1,lo,hi,t){const a=Math.max(xs+lo,-CX+y0-40),b=Math.min(xs+hi,W-CX+y1+40);if(b<=a)return;
+ topF(a,y0,b,y1,0,ASF);topF(a,y0,b,y0+1,0,'#cfd9e2');topF(a,y1-1,b,y1,0,'#cfd9e2');
+ for(let i=Math.floor(a/16)*16;i<b;i+=16)topF(i,(y0+y1)/2-.7,i+7,(y0+y1)/2+.7,0,ASFL);
+ for(let i=Math.floor(a/37)*37;i<b;i+=37)if(hs(i)>.5)topF(i,y0+2,i+9,y0+5,0,'rgba(240,247,252,.55)')}
+function roadV(xs,rx,y0,y1,t){const a=xs+rx,b=a+12;const sx=CX+a-y0;if(sx<-120||sx>W+260)return;
+ topF(a,y0,b,y1,0,ASF);topF(a,y0,a+1,y1,0,'#cfd9e2');topF(b-1,y0,b,y1,0,'#cfd9e2');for(let j=Math.floor(y0/14)*14;j<y1;j+=14)topF(a+5.4,j,a+6.6,j+6,0,ASFL)}
+function lampsRow(xs,y,lo,hi,t,off){const a=Math.max(xs+lo,-CX+y-40),b=Math.min(xs+hi,W-CX+y+40);for(let x=Math.ceil((a-xs)/68)*68+xs+(off||0);x<b;x+=68){const [sx,sy]=sxy(x,y,0);R(sx,sy-26,2,26,'#1a1f26');R(sx-2,sy-28,6,3,'#fff0b8');glow(sx+1,sy-26,18,'255,210,120',.22+.04*Math.sin(t*2+x))}}
+const TLO=-430,THI=760,RX1=330,RX2=-70;
+{const _sb=stationBack;stationBack=function(idx,xs,t){
+ try{
+  /* uzak sıralar (arkadaki cadde ve evler) */
+  roadH(xs,-168,-158,TLO,THI,t);
+  townRow(idx,xs,t,-226,-196,62,-640,900,k=>k>-130&&k<500,31);
+  townRow(idx,xs,t,-154,-132,34,TLO,THI,k=>k>-44&&k<300,37);
+  lampsRow(xs,-152,TLO,THI,t,20);
+ }catch(e){}
+ _sb(idx,xs,t)}}
+{const _y=yardFront;yardFront=function(idx,xs,t){
+ try{
+  roadH(xs,44,58,TLO,THI,t);roadH(xs,96,108,TLO,THI,t);roadV(xs,RX1,58,230,t);roadV(xs,RX2,58,230,t);
+ }catch(e){}
+ const _t=topF;topF=function(x0,y0,x1,y1,z,c){return _t(x0,y0,x1,y1,z,c==='#8f9eb0'?ASF:c==='#d6e0ea'?ASFL:c)};
+ try{_y(idx,xs,t)}finally{topF=_t}
+}}
+{const _sf=stationFront;stationFront=function(idx,xs,t,items){_sf(idx,xs,t,items);try{
+  const nr=k=>(k>RX1-42&&k<RX1+14)||(k>RX2-42&&k<RX2+14);
+  townRow(idx,xs,t,66,66,34,TLO,THI,k=>(k>-34&&k<300)||nr(k),41);
+  townRow(idx,xs,t,114,124,34,TLO,THI,k=>(k>100&&k<252)||nr(k),43);
+  townRow(idx,xs,t,168,176,40,TLO,THI,nr,47);
+  lampsRow(xs,100,TLO,THI,t,0);
+ }catch(e){}}}
+{const _s=stgHtml;stgHtml=function(){return _s().replace('prototip 0.26','prototip 0.27')}}
+
 /* ---------- Son Hat · ses: rüzgâr, tren ritmi, soba, pad, olay efektleri ---------- */
 const AU={m:null,t:0,ck:0,ch:0,pad:[]};
 function auNoise(){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}return b}
