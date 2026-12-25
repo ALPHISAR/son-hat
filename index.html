@@ -4386,6 +4386,29 @@ setInterval(()=>{try{if(AU&&AU.m&&AU.m.gain)AU.m.gain.value=S.flags.mute?0:LV[S.
 /* ---- istasyon yapıları daha büyük ---- */
 {const _s=stnStruct;stnStruct=function(k,x,y,t){const [ax,ay]=sxy(x+8,y+8,0);X.save();X.translate(ax,ay);X.scale(1.6,1.6);X.translate(-ax,-ay);try{_s(k,x,y,t)}finally{X.restore()}}}
 
+/* v0.26: yakınlaştırma (zoom) */
+let ZM=0;try{ZM=Math.max(-1,Math.min(2,parseInt(localStorage.getItem('sonhat-zoom'))||0))}catch(e){}
+fit=function(){
+ const ap=cv.parentElement,cssW=ap.clientWidth||360,cssH=ap.clientHeight||640,dpr=window.devicePixelRatio||1,devW=Math.round(cssW*dpr);
+ K=Math.max(1,Math.floor(devW/330)+ZM);const nw=Math.floor(devW/K),nh=Math.min(1000,Math.floor(cssH*dpr/K));
+ if(nw!==W||nh!==H||cv.width!==nw||cv.height!==nh){W=nw;H=nh;cv.width=W;cv.height=H;X=cv.getContext('2d')}
+ X.imageSmoothingEnabled=false;cv.style.width=(W*K/dpr)+'px';cv.style.height=(H*K/dpr)+'px'};
+function setZoom(z){z=Math.max(-1,Math.min(2,z));if(z===ZM)return;ZM=z;try{localStorage.setItem('sonhat-zoom',String(z))}catch(e){}
+ try{fit();PANX=0;if(typeof GT!=='undefined')GT=bakeGround()}catch(e){}dirty=true;
+ const lb=document.getElementById('zlb');if(lb)lb.textContent=['−','1×','+','++'][ZM+1]}
+ACT.zin=()=>{setZoom(ZM+1);hap(8)};ACT.zout=()=>{setZoom(ZM-1);hap(8)};ACT.zrst=()=>setZoom(0);
+{const st=document.createElement('style');st.textContent='#zbox{position:absolute;z-index:5;right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 124px);display:flex;flex-direction:column;gap:4px}#zbox button{width:30px;height:30px;padding:0;font-size:18px;line-height:1;color:#9fd0ff;background:linear-gradient(#1b232c,#0e141a);border:2px solid #3a4a5a;border-radius:4px;cursor:pointer}';document.head.appendChild(st);
+ const d=document.createElement('div');d.id='zbox';d.innerHTML='<button data-a="zin" aria-label="Yakınlaştır">+</button><button data-a="zout" aria-label="Uzaklaştır">−</button>';
+ const g=document.getElementById('gear');if(g&&g.parentNode)g.parentNode.appendChild(d)}
+/* iki parmakla kıstırma */
+{const pts=new Map();let d0=0;
+ cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);drag=null}},true);
+ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size>=2){e.stopImmediatePropagation();const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d0>10){if(d/d0>1.3){setZoom(ZM+1);d0=d}else if(d/d0<.77){setZoom(ZM-1);d0=d}}}},true);
+ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)d0=0};cv.addEventListener('pointerup',up,true);cv.addEventListener('pointercancel',up,true)}
+{const _s=stgHtml;stgHtml=function(){return _s().replace('prototip 0.25','prototip 0.26')}}
+window.addEventListener('resize',()=>{try{fit()}catch(e){}});try{fit()}catch(e){}
+
 /* ---------- Son Hat · ses: rüzgâr, tren ritmi, soba, pad, olay efektleri ---------- */
 const AU={m:null,t:0,ck:0,ch:0,pad:[]};
 function auNoise(){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}return b}
