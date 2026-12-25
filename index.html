@@ -4314,6 +4314,78 @@ ACHS.push({id:'eski_yolcu',n:'Eski Yolcu',d:'3 seferi tamamladın; yeni seferler
 {const _ln=legacyNote;legacyNote=function(){let s=_ln();try{const r=(legacy().runs||0)+1;if(r>=3)s+=' Eski Yolcu: +2 Şifa Otu, +4 Cam.';if(r>=5)s+=' Usta Makinist: +10 Kömür, +6 Metal.'}catch(e){}return s}}
 {const _s=stgHtml;stgHtml=function(){return _s().replace('prototip 0.23','prototip 0.24')}}
 
+/* v0.25: istasyon olayları, mürettebat hikâyeleri, yeni bükücüler, haftalık hedefler, ses düzeyi, büyük yapılar */
+const SE=(id,st,t,h,opts)=>E3(id,'stn',t,h,opts.map(o=>[o[0],()=>{S.flags['se_'+id]=1;return o[1]()}]),{when:()=>S.st===st&&!S.flags['se_'+id],w:5});
+SE('se_ova',0,'Beyaz Ova çanı','Peronun ucunda paslı bir çan sallanıyor. Rüzgâr onu kendi kendine çalıyor; ses ovada çok uzağa gidiyor.',[
+ ['Çanı sustur, etrafı tara',()=>{return 'Çanın dibinde bir kutu buldunuz. '+cnt('coal',4)}],
+ ['Çalmaya bırak',()=>{moraleAll(2);return 'Çan sesi yolcuların içini ısıttı. Birisi "evde gibi" dedi.'}]]);
+SE('se_gecit',1,'Geçitte yankı','Tünel duvarında eski bir çocuk çizimi: kırmızı bir tren, üstünde gülen güneş.',[
+ ['Resmi fotoğraflar gibi uzun uzun izle',()=>{moraleAll(3);return 'Kerem resmi defterine kopyaladı. Kimse bir şey demedi ama yürüyüş hafifledi.'}],
+ ['Duvardaki cıvataları sök (+3 Metal)',()=>{return 'Cıvatalar paslıydı ama işe yarar. '+cnt('metal',3)}]]);
+SE('se_sehir',2,'Çökmüş vitrin','Yıkık şehirde bir saat dükkânının vitrini hâlâ ayakta. İçeride yüzlerce durmuş saat.',[
+ ['İçeri gir, parça ara',()=>{const r=rnd();if(r<.3)return hurtOne()+' Raflar çöktü! Ama bir şeyler kurtardınız. '+cnt('metal',4);return 'Dişliler ve yaylar topladınız. '+cnt('metal',3)}],
+ ['Geç git',()=>'Saatlerin hepsi aynı dakikada durmuştu. Kerem bunu bir süre unutamadı.']]);
+SE('se_orman',3,'Sisin içinde ışık','Ormanda sisin içinden yumuşak, yeşilimsi bir ışık sızıyor. Ağaçlar ışığa doğru eğilmiş.',[
+ ['Işığa yaklaş',()=>{gain('herb',2);return 'Çürümüş bir kütükte parlayan mantarlar. Defne dikkatle topladı. '+txtG('herb',2)}],
+ ['Mesafeni koru',()=>{moraleAll(1);return 'Işık sisle birlikte dağıldı. Güvende olmak bazen yeter.'}]]);
+SE('se_krater',4,'Rasathane gözlüğü','Rasathanenin kubbesinde yarım kalmış bir teleskop var. Merceğin biri hâlâ sağlam.',[
+ ['Merceği sök (+3 Cam)',()=>{return 'Mercek özenle sarıldı. '+cnt('glass',3)}],
+ ['Gökyüzüne bak',()=>{moraleAll(4);return 'Bulutlar bir an yarıldı. Birkaç yıldız göründü; trende ilk kez uzun bir sessizlik oldu.'}]]);
+SE('se_kopru',5,'Köprünün halatları','Yetim Köprü\'nün altında yarısı donmuş bir tamirci iskelesi sallanıyor, içinde bir sandık var.',[
+ ['İskeleye in, sandığı al',()=>{if(rnd()<.35)return hurtOne()+' Halat koptu ama sandığı çektiniz. '+cnt('coal',5);return 'Sandıkta yedek yakıt vardı. '+cnt('coal',6)}],
+ ['Halatları kontrol et, vazgeç',()=>'Hilmi "Köprü bizden akıllı," dedi. Haklıydı.']]);
+SE('se_liman',6,'Fener bekçisi','Son Liman\'ın feneri hâlâ yanıyor. Yanında yaşlı bir kadın: "Her tren için yakarım," diyor.',[
+ ['Birlikte çay iç',()=>{moraleAll(4);return 'Kadın size liman hikâyeleri anlattı. Herkes biraz hafifledi.'}],
+ ['Fener yağı iste',()=>{return 'Kadın bir şişe verdi: "Ama sakın karanlıkta yakma." '+cnt('coal',3)}]]);
+SE('se_tuz',7,'Tuz Gölü yansıması','Göl dondu ve gökyüzünü kusursuz yansıtıyor; yürürken gökte yürüyormuş gibisiniz.',[
+ ['Gölün ortasına yürü',()=>{moraleAll(3);return 'Defne buzda küçük bir çember çizdi: "Burası bir sera olabilirdi." Gülüştünüz.'}],
+ ['Tuz kristalleri topla',()=>{return 'Kristaller yemekte kullanılabilir. '+cnt('herb',1)+' Ayrıca biraz da cam kırığı.'+cnt('glass',1)}]]);
+SE('se_tahil',8,'Kavrulmuş ambar','Ambarın çatısı çökmüş. Alt katta yanmamış bir köşede çuvallar yığılı.',[
+ ['Çuvalları karıştır',()=>{if(rnd()<.4)return 'Çuvalların çoğu çürümüş. '+cnt('herb',1);return 'Kuru tohumlar bulundu. '+cnt('herb',3)}],
+ ['Kerem\'i yukarı gönder',()=>{moraleAll(-1);return 'Kerem çatıdan atlayıp döndü. "Hiçbir şey yok," dedi; elinde küçük bir kutu vardı. '+cnt('metal',2)}]]);
+SE('se_tunel',9,'Su damlası','Batık tünelin tavanından sürekli su damlıyor. Her damla ışığın içinde bir altın ince çizgi bırakıyor.',[
+ ['Kovayı doldur',()=>{return 'Su arıtıldı ve ocağa uygun hâle getirildi. Tren yarım gün daha sıcak. '+cnt('coal',3)}],
+ ['Dinle',()=>{moraleAll(2);return 'Damla sesleri ritim tutuyor gibiydi. Sevil ıslık çalmaya başladı.'}]]);
+/* ---- yeni mürettebat hikâyeleri ---- */
+PE('h_cay','hilmi',6,'Hilmi\'nin çaydanlığı','Hilmi ocakta küçük bir çaydanlığı kaynatıyor. "Kırk yıldır aynı çaydanlık," diyor.',[
+ ['Bir bardak iste',()=>{moraleAll(3);return 'Çay demliydi, hafif dumanlıydı. Hilmi ilk defa kendi hikâyesini anlatmaya başladı.'}],
+ ['Çaydanlığı onar (+1 Metal harca)',()=>{if(S.metal<1)return 'Metal yok. Hilmi omuz silkti.';gain('metal',-1);moraleAll(4);return 'Sapı yeniden perçinlendi. Hilmi: "Beni ağlatma."'}]]);
+PE('d_cicek','defne',7,'Defne\'nin çiçeği','Serada bir sabah tek bir çiçek açmış. Defne ona dokunmaya korkuyor.',[
+ ['Birlikte seyret',()=>{moraleAll(4);return 'Çiçek öğlene kadar durdu. Herkes teker teker bakmaya geldi.'}],
+ ['Tohumunu kurtar',()=>{gain('herb',2);return 'Defne tohumu özenle ayırdı. '+txtG('herb',2)}]]);
+PE('k_harita','kerem',6,'Kerem\'in çizimi','Kerem eski bir haritanın kenarına kendi yolunuzu çizmiş. Kenarlarında küçük notlar var.',[
+ ['Notları oku',()=>{moraleAll(2);return 'Notlarda "Beyaz çan", "Su damlası", "Ateş böcekleri" yazıyordu. Kerem utandı ama gururluydu.'}],
+ ['Haritayı yeniden düzenle',()=>{return 'Birkaç kestirme işaretlendi. '+cnt('coal',3)}]]);
+PE('s_tarif','sevil',7,'Sevil\'in tarifi','Sevil tahta bir kutudan yıpranmış bir tarif defteri çıkarıyor. Bazı sayfalar yağ lekeli.',[
+ ['Birlikte pişirelim',()=>{gain('herb',-1);moraleAll(5);return 'Yemek kokusu bütün vagonlara yayıldı. Kimse konuşmadı, herkes yedi.'}],
+ ['Tarifi ezberle',()=>{moraleAll(2);return 'Sevil bir tarifi fısıldadı. "Bunu sadece sevdiğim insanlara söylerim."'}]]);
+/* ---- yeni bükücüler ---- */
+MUTS.push({k:'bol',n:'Bolluk',d:'+12 Kömür, +6 Metal ile başlarsın; Pazar fiyatları %30 pahalı.'},{k:'kis',n:'Kara kış',d:'Hava çoğunlukla buz ve fırtına; +3 Şifa Otu ile başlarsın.'});
+{const _m=ACT.mut;ACT.mut=function(v){if(S.visits>0)return;const prev=S.mut||'';_m(v);const nw=S.mut||'';if(prev===nw)return;
+ if(prev==='bol'){S.coal=Math.max(0,S.coal-12);S.metal=Math.max(0,S.metal-6)}if(prev==='kis')S.herb=Math.max(0,S.herb-3);
+ if(nw==='bol'){S.coal+=12;S.metal+=6}if(nw==='kis')S.herb=Math.min(12,S.herb+3);save();dirty=true}}
+{const _p=mkP;mkP=function(k){const v=_p(k);return S.mut==='bol'?Math.ceil(v*1.3):v}}
+{const _r=rollCond;rollCond=function(){if(S.mut==='kis'&&rnd()<.7){const c=CONDS.find(c=>c.k===(rnd()<.5?'buz':'firtina'))||CONDS.find(c=>c.k==='firtina');if(c)return Object.assign({},c)}return _r()}}
+ACHS.push({id:'mut_bol',n:'Bolluk ustası',d:'Bolluk bükücüsüyle Son Liman\'a ulaş.',c:()=>mutDone('bol')},{id:'mut_kis',n:'Kara kış yolcusu',d:'Kara kış bükücüsüyle Son Liman\'a ulaş.',c:()=>mutDone('kis')});
+/* ---- yeni haftalık hedefler ---- */
+WG.push({k:'varis',n:6,t:'6 istasyona var'},{k:'gun',n:15,t:'15 gün yolda kal'});
+{let lv=-1,ld=-1;const _r=render;render=function(dt){_r(dt);try{if(!S||S.mode==='over')return;if(lv<0){lv=S.visits;ld=Math.floor(S.tm/420);return}
+ if(S.visits>lv){wkAdd('varis',S.visits-lv)}lv=S.visits;const d=Math.floor(S.tm/420);if(d>ld){wkAdd('gun',d-ld)}ld=d}catch(e){}}}
+/* ---- ses düzeyi ---- */
+const LV=[.35,1,1.6],LN=['Düşük','Orta','Yüksek'];
+{const _t=tns;tns=function(f,f2,d,v,ty,dl){const m=LV[S&&S.flags&&S.flags.sfxv!==undefined?S.flags.sfxv:1];return _t(f,f2,d,v*m,ty,dl)}}
+{const _n=nzs;nzs=function(d,ty,f,v,dl,f2){const m=LV[S&&S.flags&&S.flags.sfxv!==undefined?S.flags.sfxv:1];return _n(d,ty,f,v*m,dl,f2)}}
+ACT.musv=()=>{S.flags.musv=((S.flags.musv===undefined?1:S.flags.musv)+1)%3;dirty=true;save()};
+ACT.sfxv=()=>{S.flags.sfxv=((S.flags.sfxv===undefined?1:S.flags.sfxv)+1)%3;dirty=true;save();snd('ping')};
+setInterval(()=>{try{if(AU&&AU.m&&AU.m.gain)AU.m.gain.value=S.flags.mute?0:LV[S.flags.musv===undefined?1:S.flags.musv]}catch(e){}},1000);
+{const _s=stgHtml;stgHtml=function(){const h=_s();const row='<div class="row"><span class="small">Müzik düzeyi</span><button data-a="musv">'+LN[S.flags.musv===undefined?1:S.flags.musv]+'</button><span class="small">Efekt düzeyi</span><button data-a="sfxv">'+LN[S.flags.sfxv===undefined?1:S.flags.sfxv]+'</button></div>';
+ return h.replace('<h3>Oyun hızı</h3>',row+'<h3>Oyun hızı</h3>').replace('prototip 0.24','prototip 0.25')}}
+/* ---- görünür "?" rehber düğmesi ---- */
+{const st=document.createElement('style');st.textContent='#tuth{position:absolute;z-index:5;right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 88px);width:30px;height:30px;padding:0;font-size:18px;line-height:1;color:#9fd0ff;background:linear-gradient(#1b232c,#0e141a);border:2px solid #3a4a5a;border-radius:4px;cursor:pointer}';document.head.appendChild(st);
+ const b=document.createElement('button');b.id='tuth';b.dataset.a='tut';b.setAttribute('aria-label','Nasıl oynanır');b.textContent='?';const g=document.getElementById('gear');if(g&&g.parentNode)g.parentNode.insertBefore(b,g)}
+/* ---- istasyon yapıları daha büyük ---- */
+{const _s=stnStruct;stnStruct=function(k,x,y,t){const [ax,ay]=sxy(x+8,y+8,0);X.save();X.translate(ax,ay);X.scale(1.6,1.6);X.translate(-ax,-ay);try{_s(k,x,y,t)}finally{X.restore()}}}
+
 /* ---------- Son Hat · ses: rüzgâr, tren ritmi, soba, pad, olay efektleri ---------- */
 const AU={m:null,t:0,ck:0,ch:0,pad:[]};
 function auNoise(){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}return b}
